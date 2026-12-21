@@ -8,7 +8,7 @@ from unit4_data import unit4_questions as unit4
 st.title("🔬 منصة اختبارات العلوم - الصف الأول الإعدادي")
 
 # --- اختيار وضع الدخول (تجربة مجانية أو مشترك) ---
-ACCESS_CODE = "SCI2026"
+VALID_CODES = st.secrets["valid_codes"]
 
 mode = st.radio(
     "اختر طريقة الدخول:",
@@ -17,13 +17,15 @@ mode = st.radio(
 )
 
 if mode == "🔐 دخول المشتركين (كود التفعيل)":
-    entered_code = st.text_input("أدخل كود التفعيل:", type="password")
-    if entered_code != ACCESS_CODE:
-        st.warning("⚠️ كود التفعيل غير صحيح. للحصول على كود الاشتراك تواصل مع أ/ اعتماد عبر واتساب: 01227125491")
+    entered_code = st.text_input("أدخل كود التفعيل الخاص بك:", type="password").strip()
+    if entered_code not in VALID_CODES:
+        st.warning("⚠️ كود التفعيل غير صحيح. للحصول على كود اشتراك تواصل مع أ/ اعتماد عبر واتساب: 01227125491")
         st.stop()
+    
+    st.success(f"أهلاً بك يا {VALID_CODES[entered_code]}! ✅")
     is_demo = False
 else:
-    st.info("💡 أنت الآن في وضع التجربة المجانية (3 أسئلة فقط). لفتح جميع الوحدات والامتحانات الشاملة تواصل عبر واتساب: 01227125491")
+    st.info("💡 أنت الآن في وضع التجربة المجانية (3 أسئلة فقط). لفتح جميع الوحدات تواصل عبر واتساب: 01227125491")
     is_demo = True
 # --------------------------------------------------
 
