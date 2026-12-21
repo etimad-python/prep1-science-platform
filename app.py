@@ -9,7 +9,6 @@ from unit4_data import unit4_questions as unit4
 st.title("🔬 منصة اختبارات العلوم - الصف الأول الإعدادي")
 
 # --- قائمة الأكواد السرية الخاصة بكل طالب ---
-# أضيفي كود واسم كل طالب جديد هنا بنفس الشكل
 VALID_CODES = {
     "PREP1-101": "أحمد محمد",
     "PREP1-102": "سارة محمود",
@@ -85,9 +84,8 @@ if submitted:
         else:
             st.error(f"سؤال {index + 1}: خاطئة. الإجابة الصحيحة: {item['answer']}")
 
-    name_display = student_name if student_name.strip() else VALID_CODES.get(entered_code, "بطل العلوم") if not is_demo else "بطل العلوم"
+    name_display = student_name if student_name.strip() else (VALID_CODES.get(entered_code, "بطل العلوم") if not is_demo else "بطل العلوم")
     st.metric(f"🏆 نتيجة الطالب: {name_display}", f"{score} / {len(st.session_state.quiz)}")
 
     if is_demo:
         st.warning("🌟 أعجبتك التجربة؟ اشترك الآن لفتح بنك الأسئلة الكامل (4 وحدات + امتحانات شاملة) عبر واتساب: 01227125491")
-
