@@ -1,3 +1,4 @@
+
 import streamlit as st
 import random
 from science_data import questions as unit1
@@ -7,8 +8,15 @@ from unit4_data import unit4_questions as unit4
 
 st.title("🔬 منصة اختبارات العلوم - الصف الأول الإعدادي")
 
-# --- اختيار وضع الدخول (تجربة مجانية أو مشترك) ---
-VALID_CODES = st.secrets["valid_codes"]
+# --- قائمة الأكواد السرية الخاصة بكل طالب ---
+# أضيفي كود واسم كل طالب جديد هنا بنفس الشكل
+VALID_CODES = {
+    "PREP1-101": "أحمد محمد",
+    "PREP1-102": "سارة محمود",
+    "PREP1-103": "يوسف علي",
+    "PREP1-104": "مريم خالد",
+    "VIP2026": "مشترك مميز"
+}
 
 mode = st.radio(
     "اختر طريقة الدخول:",
@@ -19,13 +27,13 @@ mode = st.radio(
 if mode == "🔐 دخول المشتركين (كود التفعيل)":
     entered_code = st.text_input("أدخل كود التفعيل الخاص بك:", type="password").strip()
     if entered_code not in VALID_CODES:
-        st.warning("⚠️ كود التفعيل غير صحيح. للحصول على كود اشتراك تواصل مع أ/ اعتماد عبر واتساب: 01227125491")
+        st.warning("⚠️ كود التفعيل غير صحيح. للحصول على كود اشتراك خاص بك تواصل مع أ/ اعتماد عبر واتساب: 01227125491")
         st.stop()
     
-    st.success(f"أهلاً بك يا {VALID_CODES[entered_code]}! ✅")
+    st.success(f"أهلاً بك يا {VALID_CODES[entered_code]}! تم تفعيل اشتراكك بنجاح ✅")
     is_demo = False
 else:
-    st.info("💡 أنت الآن في وضع التجربة المجانية (3 أسئلة فقط). لفتح جميع الوحدات تواصل عبر واتساب: 01227125491")
+    st.info("💡 أنت الآن في وضع التجربة المجانية (3 أسئلة فقط). لفتح جميع الوحدات والامتحانات الشاملة تواصل عبر واتساب: 01227125491")
     is_demo = True
 # --------------------------------------------------
 
@@ -77,7 +85,7 @@ if submitted:
         else:
             st.error(f"سؤال {index + 1}: خاطئة. الإجابة الصحيحة: {item['answer']}")
 
-    name_display = student_name if student_name.strip() else "بطل العلوم"
+    name_display = student_name if student_name.strip() else VALID_CODES.get(entered_code, "بطل العلوم") if not is_demo else "بطل العلوم"
     st.metric(f"🏆 نتيجة الطالب: {name_display}", f"{score} / {len(st.session_state.quiz)}")
 
     if is_demo:
