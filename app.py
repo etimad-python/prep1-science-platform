@@ -1,3 +1,4 @@
+
 import streamlit as st
 import random
 from science_data import questions as unit1
@@ -7,8 +8,17 @@ from unit4_data import unit4_questions as unit4
 
 st.title("🔬 منصة اختبارات العلوم - الصف الأول الإعدادي")
 
-student_name = st.text_input("اكتب اسمك الثلاثي هنا:")
+# --- نظام الحماية وكود التفعيل ---
+ACCESS_CODE = "SCI2026"  # يمكنكِ تغيير هذا الكود في أي وقت
 
+entered_code = st.text_input("🔐 أدخل كود التفعيل للدخول إلى المنصة:", type="password")
+
+if entered_code != ACCESS_CODE:
+    st.warning("⚠️ هذه المنصة مخصصة للمشتركين فقط. للحصول على كود التفعيل تواصل مع أ/ اعتماد عبر واتساب: 01227125491XXXXXXXX")
+    st.stop()
+# ---------------------------------
+
+student_name = st.text_input("اكتب اسمك الثلاثي هنا:")
 units_map = {
     "الوحدة الأولى: المادة وتركيب الذرة": unit1,
     "الوحدة الثانية: مجالات القوى": unit2,
