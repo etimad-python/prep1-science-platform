@@ -9,20 +9,18 @@ from unit4_data import unit4_questions as unit4
 st.title("🔬 منصة اختبارات العلوم - الصف الأول الإعدادي")
 st.markdown("""
 <style>
-
-/* حجم خط السؤال */
+/* تكبير خط السؤال */
 div[data-testid="stRadio"] > label p {
     font-size: 26px !important;
     font-weight: bold !important;
     line-height: 1.6 !important;
 }
 
-/* حجم خط الإجابات */
+/* تكبير خط الاختيارات */
 div[data-testid="stRadio"] div[role="radiogroup"] label p {
     font-size: 22px !important;
     line-height: 1.5 !important;
 }
-
 </style>
 """, unsafe_allow_html=True)
 # --- قائمة الأكواد السرية الخاصة بكل طالب ---
