@@ -19,7 +19,7 @@ div[data-testid="stRadio"] > label p {
 
 /* تكبير نص الاختيارات */
 div[data-testid="stRadio"] div[role="radiogroup"] label p {
-    font-size: 24px !important;
+    font-size: 28px !important;
     line-height: 1.6 !important;
 }
 
@@ -27,7 +27,7 @@ div[data-testid="stRadio"] div[role="radiogroup"] label p {
 """, unsafe_allow_html=True)
 # --- قائمة الأكواد السرية الخاصة بكل طالب ---
 VALID_CODES = {
-valid_codes]
+
 "PREP1-101" = "أحمد محمد"
 "PREP1-102" = "سارة محمود"
 "PREP1-103" = "يوسف علي"
