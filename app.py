@@ -28,7 +28,7 @@ div[data-testid="stRadio"] div[role="radiogroup"] label p {
 # --- قائمة الأكواد السرية الخاصة بكل طالب ---
 VALID_CODES = {
 
-"PREP1-101" = "أحمد محمد"
+
 "PREP1-102" = "سارة محمود"
 "PREP1-103" = "يوسف علي"
 "PREP1-104" = "مريم خالد"
