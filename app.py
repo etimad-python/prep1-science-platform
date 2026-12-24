@@ -26,7 +26,7 @@ div[data-testid="stRadio"] div[role="radiogroup"] label p {
 </style>
 """, unsafe_allow_html=True)
 # --- قائمة الأكواد السرية الخاصة بكل طالب ---
-VALID_CODES = {
+VALID_CODES = st.secrets["valid_codes"]
 
 
 "PREP1-102" = "سارة محمود"
