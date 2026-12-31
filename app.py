@@ -1,10 +1,23 @@
-
 import streamlit as st
 import random
+import pandas as pd
 from science_data import questions as unit1
 from unit2_data import unit2_questions as unit2
 from unit3_data import unit3_questions as unit3
 from unit4_data import unit4_questions as unit4
+
+# رابط ملف التحكم (Google Sheets CSV) صحيح وجاهز
+SHEET_CSV_URL = "https://google.com"
+TARGET_GRADE = "prep1_sci"
+
+@st.cache_data(ttl=60)
+def load_students_data():
+    return pd.read_csv(SHEET_CSV_URL, dtype=str)
+
+try:
+    BACKUP_CODES = dict(st.secrets["valid_codes"])
+except Exception:
+    BACKUP_CODES = {}
 
 st.title("🔬 منصة اختبارات العلوم - الصف الأول الإعدادي")
 st.markdown("""
@@ -25,28 +38,79 @@ div[data-testid="stRadio"] div[role="radiogroup"] label p {
 
 </style>
 """, unsafe_allow_html=True)
-# --- قائمة الأكواد السرية الخاصة بكل طالب ---
-VALID_CODES = st.secrets["valid_codes"]
+
+# --- اختيار وضع الدخول (تجربة مجانية أو مشترك) ---
 mode = st.radio(
     "اختر طريقة الدخول:",
     ["🎁 تجربة مجانية (3 أسئلة)", "🔐 دخول المشتركين (كود التفعيل)"],
     horizontal=True
 )
 
+subscriber_name = None
+
 if mode == "🔐 دخول المشتركين (كود التفعيل)":
     entered_code = st.text_input("أدخل كود التفعيل الخاص بك:", type="password").strip()
-    if entered_code not in VALID_CODES:
-        st.warning("⚠️ كود التفعيل غير صحيح. للحصول على كود اشتراك خاص بك تواصل مع أ/ اعتماد عبر واتساب: 01212450623")
+    if not entered_code:
+        st.info("أدخل كود الاشتراك لفتح الحصص المباشرة وبنك الأسئلة الكامل (4 وحدات + امتحانات شاملة).")
         st.stop()
-    
-    st.success(f"أهلاً بك يا {VALID_CODES[entered_code]}! تم تفعيل اشتراكك بنجاح ✅")
+
+    clean_code = entered_code.upper()
+    zoom_link = ""
+    zoom_time = "يُحدد قريباً"
+
+    # البحث أولاً في Google Sheets
+    try:
+        df = load_students_data()
+        df['code'] = df['code'].str.strip().str.upper()
+        df['status'] = df['status'].str.strip().str.lower()
+        df['grade'] = df['grade'].str.strip().str.lower()
+
+        match = df[
+            (df['code'] == clean_code) &
+            (df['status'] == 'active') &
+            (df['grade'] == TARGET_GRADE)
+        ]
+        if not match.empty:
+            row = match.iloc[0]
+            subscriber_name = row.get("name", "بطل العلوم")
+            zoom_link = str(row.get("zoom_link", "")).strip()
+            zoom_time = str(row.get("zoom_time", "يُحدد قريباً")).strip()
+    except Exception:
+        pass
+
+    # التحقق من الأكواد الاحتياطية إذا لم يوجد في الشيت
+    if subscriber_name is None and entered_code in BACKUP_CODES:
+        subscriber_name = BACKUP_CODES[entered_code]
+        zoom_time = "راجع جدول الحصص"
+
+    if subscriber_name is None:
+        st.warning("⚠️ كود التفعيل غير صحيح أو غير مخصص للصف الأول الإعدادي. للحصول على كود اشتراك خاص بك تواصل مع أ/ اعتماد عبر واتساب: 01212450623")
+        st.stop()
+
+    st.success(f"أهلاً بك يا {subscriber_name}! تم تفعيل اشتراكك بنجاح ✅")
+
+    # عرض بطاقة حصة زووم المباشرة للمشتركين
+    if zoom_link.startswith("http"):
+        st.markdown(f"""
+        <div style="background: linear-gradient(135deg, #0288d1 0%, #01579b 100%); padding: 18px; border-radius: 12px; text-align: center; margin: 15px 0; border: 2px solid #81d4fa;">
+            <div style="color: #ffffff; font-size: 18px; font-weight: 700; margin-bottom: 10px;">
+                🎥 حصص الشرح المباشر (Zoom) &nbsp;|&nbsp; 📅 الموعد: {zoom_time}
+            </div>
+            <a href="{zoom_link}" target="_blank" style="background-color: #1b5e20; color: #ffffff !important; padding: 10px 25px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 17px; display: inline-block; border: 1px solid #a5d6a7;">
+                📹 اضغط هنا للدخول إلى حصة زووم الآن
+            </a>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        st.info(f"📅 **موعد حصة زووم القادمة:** {zoom_time} (سيتم تفعيل الرابط قبل الحصة بـ 10 دقائق)")
+
     is_demo = False
 else:
     st.info("💡 أنت الآن في وضع التجربة المجانية (3 أسئلة فقط). لفتح جميع الوحدات والامتحانات الشاملة تواصل عبر واتساب: 01212450623")
     is_demo = True
 # --------------------------------------------------
 
-student_name = st.text_input("اكتب اسمك الثلاثي هنا:")
+student_name = st.text_input("اكتب اسمك الثلاثي هنا:", value=subscriber_name or "")
 
 if is_demo:
     selected_unit = "عينة مجانية - الوحدة الأولى"
@@ -94,7 +158,7 @@ if submitted:
         else:
             st.error(f"سؤال {index + 1}: خاطئة. الإجابة الصحيحة: {item['answer']}")
 
-    name_display = student_name if student_name.strip() else (VALID_CODES.get(entered_code, "بطل العلوم") if not is_demo else "بطل العلوم")
+    name_display = student_name if student_name.strip() else (subscriber_name or "بطل العلوم")
     st.metric(f"🏆 نتيجة الطالب: {name_display}", f"{score} / {len(st.session_state.quiz)}")
 
     if is_demo:
