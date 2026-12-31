@@ -6,8 +6,9 @@ from unit2_data import unit2_questions as unit2
 from unit3_data import unit3_questions as unit3
 from unit4_data import unit4_questions as unit4
 
-# رابط ملف التحكم (Google Sheets CSV) صحيح وجاهز
-SHEET_CSV_URL = "https://google.com"
+# 2. رابط ملف التحكم (Google Sheets CSV) - ضعي الرابط الذي نسختيه هنا
+SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTf6apkjNxjeLVI4SSxIWvN1QhwM_DOqPGpsLv2X66F3wuv7NLE7soJP7pcuq-sIm_raExHIns9IP9F/pub?output=csv"
+
 TARGET_GRADE = "prep1_sci"
 
 @st.cache_data(ttl=60)
